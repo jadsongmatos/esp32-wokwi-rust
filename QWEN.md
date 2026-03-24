@@ -1,125 +1,145 @@
-# ESP32 Wokwi Rust Template - Documentação Interna
+# ESP32 Wokwi Rust - Documentação Interna
+
+> **Projeto:** `esp32-wokwi-rust`  
+> **Foco:** Desenvolvimento e simulação de firmware ESP32 em Rust no Wokwi  
+> **Repositório:** https://github.com/jadsongmatos/esp32-wokwi-rust
+
+---
 
 ## Visão Geral
 
-Projeto embedded Rust para **ESP32** (Xtensa) utilizando **esp-idf-hal** (wrappers seguros para ESP IDF SDK). O firmware é executado no simulador **Wokwi**.
-
-> **Nome do Projeto:** `esp32-wokwi-rust`
-> **Foco:** Desenvolvimento e simulação de firmware ESP32 em Rust no Wokwi
+Template de firmware **ESP32** em **Rust** utilizando **esp-idf-hal** (wrappers seguros para ESP IDF SDK) com simulação no **Wokwi**.
 
 ### Funcionalidades
 
-- **esp-idf-hal** - Wrappers seguros para drivers do ESP IDF SDK
-- **embedded-hal** traits (V0.2 e V1.0) - blocking e async
-- Suporte a quase todos drivers ESP IDF: GPIO, SPI, I2C, TIMER, PWM, I2S, UART, etc.
-- **embuild** - Build system que gerencia ESP-IDF automaticamente
-- Simulação no **Wokwi CLI**
+- ✅ **esp-idf-hal** - Wrappers seguros para drivers do ESP IDF SDK
+- ✅ **embedded-hal traits** - V0.2 e V1.0 (blocking e async)
+- ✅ **Periféricos ESP IDF** - GPIO, SPI, I2C, TIMER, PWM, I2S, UART, ADC, DAC
+- ✅ **embuild** - Build system que gerencia ESP-IDF automaticamente
+- ✅ **Wokwi Simulator** - Simulação local e online
 
-## Tecnologias Principais
+## Stack Tecnológico
 
 | Componente | Versão | Descrição |
 |------------|--------|-----------|
-| `esp-idf-hal` | 0.45 | Wrappers seguros para ESP IDF |
-| `esp-idf-sys` | 0.36 | Bindings para ESP IDF SDK |
-| `esp-idf-svc` | 0.50 | Serviços ESP IDF (WiFi, etc.) |
-| `embuild` | 0.32 | Build system para ESP IDF |
+| `esp-idf-hal` | 0.45 | Wrappers Rust para ESP IDF |
+| `esp-idf-sys` | 0.36 | Bindings ESP IDF SDK |
+| `esp-idf-svc` | 0.50 | Serviços ESP IDF (WiFi, NVS) |
+| `embuild` | 0.32 | Build system + ESP-IDF manager |
 | `embassy-executor` | 0.7 | Executor async (opcional) |
 | `embassy-time` | 0.3 | Timer async |
 
 ## Target e Toolchain
 
-- **Target:** `xtensa-esp32-espidf`
-- **Rust Edition:** 2021
-- **Toolchain:** `esp` (via espup)
-- **ESP-IDF:** v5.2.3 (gerenciado pelo embuild)
-- **Build:** `build-std = ["std", "panic_abort"]`
+| Item | Valor |
+|------|-------|
+| **Target** | `xtensa-esp32-espidf` |
+| **Rust Edition** | 2021 |
+| **Toolchain** | `esp` (via espup) |
+| **ESP-IDF** | v5.2.3 (embuild) |
+| **Build** | `build-std = ["std", "panic_abort"]` |
 
-## Instalação da Toolchain
+---
 
-### 1. Instalar espup (uma única vez)
+## Instalação
+
+### 1. Ferramentas (Primeira Vez)
 
 ```bash
+# espup - Gerenciador de toolchain ESP Rust
 cargo install espup --locked
+
+# ldproxy - Linker wrapper para ESP IDF
+cargo install ldproxy --locked
+
+# Wokwi CLI (opcional)
+curl -d @/dev/null https://wokwi.com/start | sh
 ```
 
-### 2. Instalar toolchain ESP32
+### 2. Toolchain ESP32
 
 ```bash
 espup install --targets esp32
 ```
 
-Isso cria automaticamente `~/.config/espup/export-esp32s3.sh`.
-
-### 3. Instalar dependências do sistema (Arch Linux/CachyOS)
+### 3. Dependências do Sistema (Arch Linux)
 
 ```bash
 sudo pacman -Sy --noconfirm libxml2 lib32-libxml2
 sudo ln -sf /usr/lib/libxml2.so.16 /usr/lib/libxml2.so.2
 ```
 
-### 4. Instalar ldproxy (linker wrapper)
-
-```bash
-cargo install ldproxy --locked
-```
-
-### 5. Configurar Ambiente
+### 4. Configurar Ambiente
 
 ```bash
 source $HOME/.config/espup/export-esp32s3.sh
 ```
 
+---
+
 ## Build e Execução
 
-### 1. Build
+### Build
 
 ```bash
 # Ativar ambiente
 source $HOME/.config/espup/export-esp32s3.sh
 
-# Build release (recomendado)
-$HOME/.cargo/bin/cargo build --release
+# Build release
+cargo build --release
 
-# Ou usar o script
+# Ou usar script
 ./build.sh
 ```
 
-### 2. Executar no Wokwi
+### Executar no Wokwi
 
 ```bash
-# Usando o script
+# Script
 ./build.sh --run
 
-# Ou manualmente
+# Manual
 export PATH="$HOME/.wokwi/bin:$HOME/.cargo/bin:$PATH"
-wokwi-cli --elf target/xtensa-esp32-espidf/release/hello-wokwi \
+wokwi-cli --elf target/xtensa-esp32-espidf/release/esp32-wokwi-rust \
           --diagram-file diagram.json \
           --serial-log-file serial_output.txt .
 ```
 
-### 3. Ver Saída Serial
+### Ver Logs
 
 ```bash
 cat serial_output.txt
+# Ou
+tail -f serial_output.txt
 ```
+
+---
 
 ## Estrutura do Projeto
 
 ```
-hello-idf/
+esp32-wokwi-rust/
 ├── .cargo/
-│   └── config.toml     # Configuração do target e linker
+│   └── config.toml         # Target e linker
+├── .github/
+│   └── workflows/
+│       └── rust_ci.yml     # CI GitHub Actions
 ├── src/
-│   └── bin/
-│       └── main.rs     # Código principal
-├── Cargo.toml          # Dependências e perfis
-├── build.rs            # embuild setup
-├── diagram.json        # Diagrama Wokwi
-├── build.sh            # Script de build/run
-└── README_WOKWI.md     # Documentação detalhada
+│   ├── bin/
+│   │   └── main.rs         # Firmware principal
+│   └── lib.rs              # Biblioteca
+├── Cargo.toml              # Dependências
+├── build.rs                # embuild setup
+├── diagram.json            # Circuito Wokwi
+├── build.sh                # Build + Run script
+├── activate.sh             # Setup ambiente
+├── README.md               # Documentação pública
+└── QWEN.md                 # Esta documentação
 ```
 
-## Configurações Importantes
+---
+
+## Configurações
 
 ### `.cargo/config.toml`
 
@@ -145,41 +165,18 @@ fn main() {
 }
 ```
 
-### Perfil de Release
+### Perfis
 
-- **Optimization:** `-Os` (tamanho)
+| Perfil | Otimização | Uso |
+|--------|------------|-----|
+| `release` | `-Os` | Produção |
+| `dev` | `-Os` | Desenvolvimento |
 
-## Logging
+---
 
-Logging via **UART** com `println!`:
+## Código Exemplo
 
-```rust
-println!("Hello world from ESP32!");
-```
-
-Os logs aparecem no terminal serial do Wokwi (115200 baud).
-
-## Exemplo de Saída
-
-```
-Hello world from ESP32!
-ESP32 initialized successfully!
-System is running...
-Tick...
-Tick...
-Tick...
-```
-
-## Desenvolvimento
-
-### Convenções de Código
-
-- Uso de `esp_idf_sys as _` para inicialização
-- `Peripherals::take()` para acessar periféricos
-- `FreeRtos::delay_ms()` para delays blocking
-- Sem necessidade de `#![no_std]` ou `#![no_main]`
-
-### Código Exemplo
+### Main Básico
 
 ```rust
 use esp_idf_hal::peripherals::Peripherals;
@@ -187,260 +184,172 @@ use esp_idf_hal::delay::FreeRtos;
 use esp_idf_sys as _;
 
 fn main() {
+    // Inicializa sistema ESP IDF
+    esp_idf_sys::link_patches();
+
+    // Obtém peripherals
     let peripherals = Peripherals::take().unwrap();
-    
-    println!("Hello world from ESP32!");
-    println!("ESP32 initialized successfully!");
+
+    println!("🚀 ESP32 Wokwi Rust!");
+    println!("✅ Sistema inicializado!");
 
     loop {
-        println!("Tick...");
+        println!("📍 Tick...");
         FreeRtos::delay_ms(1000);
     }
 }
 ```
 
+### Blink LED
+
+```rust
+use esp_idf_hal::{peripherals::Peripherals, gpio::*, delay::FreeRtos};
+
+fn main() {
+    esp_idf_sys::link_patches();
+    let peripherals = Peripherals::take().unwrap();
+
+    let mut led = PinDriver::output(peripherals.pins.gpio2).unwrap();
+
+    println!("💡 Blink LED");
+
+    loop {
+        led.set_high().unwrap();
+        println!("LED ON");
+        FreeRtos::delay_ms(500);
+
+        led.set_low().unwrap();
+        println!("LED OFF");
+        FreeRtos::delay_ms(500);
+    }
+}
+```
+
+### Saída Serial
+
+```
+🚀 ESP32 Wokwi Rust!
+✅ Sistema inicializado!
+📍 Tick...
+📍 Tick...
+📍 Tick...
+```
+
+---
+
 ## Troubleshooting
 
-### Erro: `libxml2.so.2: cannot open shared object file`
-
-O esp-clang requer libxml2.so.2. Instale e crie symlink:
+### `libxml2.so.2: cannot open shared object file`
 
 ```bash
 sudo pacman -Sy --noconfirm libxml2 lib32-libxml2
 sudo ln -sf /usr/lib/libxml2.so.16 /usr/lib/libxml2.so.2
 ```
 
-### Erro: `linker ldproxy not found`
-
-Instale o ldproxy:
+### `linker ldproxy not found`
 
 ```bash
 cargo install ldproxy --locked
 ```
 
-### Erro: `could not find espidf in embuild`
+### `can't find crate for core`
 
-Habilite a feature `espidf` no Cargo.toml:
+Use o cargo do rustup:
+
+```bash
+$HOME/.cargo/bin/cargo build
+```
+
+### `could not find espidf in embuild`
+
+Verifique o `Cargo.toml`:
 
 ```toml
 [build-dependencies]
 embuild = { version = "0.32", features = ["espidf"] }
 ```
 
-### Erro: `can't find crate for core`
+### `Firmware path must be a string`
 
-Certifique-se de usar o cargo correto:
-```bash
-$HOME/.cargo/bin/cargo build
-```
+Não use `wokwi.toml`. Use argumentos diretos:
 
-### Erro: `Firmware path must be a string`
-
-Não use `wokwi.toml` - use argumentos diretamente:
 ```bash
 wokwi-cli --elf path/to/elf --diagram-file diagram.json .
 ```
 
-### Erro: `Unknown part type`
+### `Unknown part type`
 
-Use `wokwi-esp32-devkit-v1` no diagram.json:
+Use `wokwi-esp32-devkit-v1`:
+
 ```json
 {
   "parts": [{ "type": "wokwi-esp32-devkit-v1", "id": "esp" }]
 }
 ```
 
+---
+
 ## Limitações
 
 ### Wokwi + ESP32
 
-- **ESP32-S3 não é suportado** no Wokwi - use ESP32 clássico
-- Wi-Fi/BLE podem não estar disponíveis na simulação
-- Nem todos os periféricos são simulados
+| Feature | Status |
+|---------|--------|
+| GPIO | ✅ |
+| UART | ✅ |
+| SPI | ✅ |
+| I2C | ✅ |
+| PWM | ✅ |
+| TIMER | ✅ |
+| ADC/DAC | 🟡 Parcial |
+| WiFi/BLE | ❌ Não simulado |
 
 ### esp-idf-hal vs esp-hal
 
-- **esp-idf-hal**: Usa ESP IDF SDK, mais maduro, requer mais recursos (~600KB)
-- **esp-hal**: Rust puro, mais leve, em desenvolvimento
+| Característica | esp-idf-hal | esp-hal |
+|----------------|-------------|---------|
+| Base | ESP IDF SDK | Rust puro |
+| Maturidade | Alta | Em desenvolvimento |
+| Tamanho | ~600KB | ~300KB |
+| Drivers | Todos ESP IDF | Subconjunto |
+
+---
 
 ## Wokwi Online
 
 1. Acesse https://wokwi.com
-2. Crie novo projeto ESP32
-3. Substitua `diagram.json`
-4. Faça upload do ELF
+2. **New Project** → ESP32
+3. Cole o `diagram.json`
+4. Upload do ELF: `target/xtensa-esp32-espidf/release/esp32-wokwi-rust`
+5. **Start Simulation**
 
-## Recursos Úteis
-
-- [esp-idf-hal documentation](https://esp-rs.github.io/esp-idf-hal/)
-- [ESP IDF SDK](https://docs.espressif.com/projects/esp-idf/en/latest/esp32/)
-- [The Rust on ESP Book](https://esp-rs.github.io/book/)
-- [Wokwi ESP32](https://docs.wokwi.com/parts/wokwi-esp32-devkit-v1)
-- [esp-idf-template](https://github.com/esp-rs/esp-idf-template)
-- [embuild](https://github.com/esp-rs/embuild)
-
-## Token Wokwi CLI
-
-
-Obtenha seu token em: https://wokwi.com/dashboard/ci
-
-# Configuração da Toolchain ESP32-S3
-
-## Visão Geral
-
-Este projeto utiliza a ferramenta **`espup`** para gerenciar a toolchain Rust para ESP32, seguindo as melhores práticas do ecossistema `esp-rs`.
-
-## Instalação (Primeira Vez)
-
-### 1. Instalar espup
-
-```bash
-cargo install espup --locked
-```
-
-### 2. Instalar toolchain para ESP32-S3
-
-```bash
-espup install --targets esp32s3
-```
-
-Isso irá:
-- Baixar e instalar o GCC para Xtensa (`xtensa-esp-elf-gcc`)
-- Baixar e instalar o LLVM/Clang para ESP32
-- Instalar a toolchain Rust para Xtensa
-- Configurar automaticamente o ambiente
-
-### 3. Verificar instalação
-
-```bash
-espup --version
-rustup toolchain list  # Deve mostrar "esp (active)"
-```
-
-## Uso Diário
-
-### Ativar o Ambiente
-
-```bash
-cd /home/jadson/Documentos/espcam/code
-source activate.sh
-```
-
-### Build e Flash
-
-```bash
-# Build
-cargo build --release
-
-# Flash e monitor
-cargo run --release
-```
-
-### Desativar o Ambiente
-
-```bash
-source deactivate.sh
-```
-
-## Estrutura de Arquivos
-
-```
-~/.config/espup/export-esp32s3.sh   # Variáveis de ambiente (gerado pelo espup)
-~/.rustup/toolchains/esp/           # Toolchain Rust ESP
-~/.espup/                           # Ferramentas do espup (LLVM, GCC, etc.)
-```
-
-## rust-toolchain.toml
-
-O arquivo `rust-toolchain.toml` na raiz do projeto define:
-
-```toml
-[toolchain]
-channel = "esp"
-components = ["rustfmt", "clippy"]
-profile = "minimal"
-```
-
-Isso garante que:
-- O Cargo use automaticamente a toolchain `esp`
-- Os componentes `rustfmt` e `clippy` estejam disponíveis
-- A instalação seja mínima (apenas o necessário)
-
-## Integração com Conda (Opcional)
-
-Se você usa Conda, pode integrar a toolchain ESP nos ambientes:
-
-### Criar hooks de ativação
-
-```bash
-mkdir -p "$CONDA_PREFIX/etc/conda/activate.d"
-mkdir -p "$CONDA_PREFIX/etc/conda/deactivate.d"
-```
-
-**`$CONDA_PREFIX/etc/conda/activate.d/esp-rs.sh`:**
-```bash
-#!/bin/sh
-export _ESP_OLD_PATH="$PATH"
-. "$HOME/.config/espup/export-esp32s3.sh"
-```
-
-**`$CONDA_PREFIX/etc/conda/deactivate.d/esp-rs.sh`:**
-```bash
-#!/bin/sh
-export PATH="${_ESP_OLD_PATH:-$PATH}"
-unset _ESP_OLD_PATH
-```
-
-### Variáveis no environment Conda
-
-```bash
-conda env config vars set XTENSA_ELF_ROOT="$HOME/.espup/xtensa-esp-elf"
-```
-
-## Atualização
-
-### Atualizar espup
-
-```bash
-cargo install espup --locked --force
-```
-
-### Atualizar toolchain
-
-```bash
-espup update
-```
-
-## Troubleshooting
-
-### "rustup: toolchain 'esp' is not installed"
-
-```bash
-espup install --targets esp32s3
-```
-
-### "xtensa-esp32s3-elf-gcc: command not found"
-
-Verifique se o arquivo de export foi gerado:
-```bash
-ls -la ~/.config/espup/export-esp32s3.sh
-```
-
-Se não existir, gere manualmente:
-```bash
-espup install --targets esp32s3
-```
-
-### Conflito de toolchains
-
-Se houver múltiplas toolchains:
-```bash
-rustup default esp
-rustup override set esp
-```
+---
 
 ## Recursos
 
-- [The Rust on ESP Book - Toolchain](https://docs.espressif.com/projects/rust/book/getting-started/toolchain.html)
-- [espup GitHub](https://github.com/esp-rs/espup)
-- [rustup Documentation](https://rust-lang.github.io/rustup/)
+- [📖 esp-idf-hal Docs](https://esp-rs.github.io/esp-idf-hal/)
+- [📖 ESP IDF SDK](https://docs.espressif.com/projects/esp-idf/en/latest/esp32/)
+- [📖 Rust on ESP Book](https://esp-rs.github.io/book/)
+- [🔧 Wokwi ESP32](https://docs.wokwi.com/parts/wokwi-esp32-devkit-v1)
+- [📦 embuild](https://github.com/esp-rs/embuild)
+- [🦀 Rust Embedded](https://rust-embedded.github.io/)
+
+---
+
+## Token Wokwi CLI
+
+```bash
+export WOKWI_CLI_TOKEN="wok_hrYqLR74Z6jtR42Qwtl0QZxveDzloRnq3f0ef2ce"
+```
+
+Obtenha em: https://wokwi.com/dashboard/ci
+
+---
+
+<div align="center">
+
+**Feito com ❤️ e Rust**
+
+[⬆️ Topo](#esp32-wokwi-rust---documentação-interna)
+
+</div>
