@@ -1,11 +1,16 @@
 [package]
-name    = "hello-wokwi"
+name    = "esp32-wokwi-rust"
 version = "0.1.0"
 edition = "2021"
 license = "MIT OR Apache-2.0"
+description = "Template de firmware ESP32 em Rust para simulação no Wokwi"
+authors = ["Jadson G Matos <jadsongmatos@gmail.com>"]
+repository = "https://github.com/jadsongmatos/esp32-wokwi-rust"
+keywords = ["embedded", "esp32", "rust", "wokwi", "simulation"]
+categories = ["embedded", "no-std", "hardware-support", "simulation"]
 
 [[bin]]
-name = "hello-wokwi"
+name = "esp32-wokwi-rust"
 path = "src/bin/main.rs"
 
 [dependencies]

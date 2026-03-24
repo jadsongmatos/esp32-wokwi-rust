@@ -1,5 +1,5 @@
 #!/bin/bash
-# Script de build e execução para ESP32 + ESP-IDF HAL
+# Script de build e execução para ESP32 + Wokwi Simulator
 # Uso: ./build.sh [--run]
 
 set -e
@@ -7,7 +7,7 @@ set -e
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
-echo "🔨 Building ESP32 Rust project with esp-idf-hal..."
+echo "🔨 Building ESP32 Rust project..."
 
 # Source o ambiente ESP (espup)
 if [ -f "$HOME/.config/espup/export-esp32s3.sh" ]; then
@@ -17,7 +17,7 @@ fi
 # Build release
 $HOME/.cargo/bin/cargo build --release
 
-ELF_PATH="target/xtensa-esp32-espidf/release/hello-wokwi"
+ELF_PATH="target/xtensa-esp32-espidf/release/esp32-wokwi-rust"
 echo ""
 echo "✅ Build completed successfully!"
 echo "📁 ELF file: $ELF_PATH"

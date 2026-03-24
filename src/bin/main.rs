@@ -3,16 +3,19 @@ use esp_idf_hal::delay::FreeRtos;
 use esp_idf_sys as _;
 
 fn main() {
-    // Inicializa peripherals
+    // Inicializa sistema ESP IDF
+    esp_idf_sys::link_patches();
+
+    // Obtém peripherals
     let _peripherals = Peripherals::take().unwrap();
-    
+
     // Logging via UART
-    println!("Hello world from ESP32!");
-    println!("ESP32 initialized successfully!");
-    println!("System is running...");
+    println!("🚀 ESP32 Embedded Rust!");
+    println!("✅ Sistema inicializado com sucesso!");
+    println!("📍 System running...");
 
     loop {
-        println!("Tick...");
+        println!("📍 Tick...");
         FreeRtos::delay_ms(1000);
     }
 }

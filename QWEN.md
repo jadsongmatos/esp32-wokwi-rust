@@ -1,8 +1,11 @@
-# ESP32 Embedded Rust Project - ESP-IDF HAL + Wokwi Simulator
+# ESP32 Wokwi Rust Template - Documentação Interna
 
 ## Visão Geral
 
 Projeto embedded Rust para **ESP32** (Xtensa) utilizando **esp-idf-hal** (wrappers seguros para ESP IDF SDK). O firmware é executado no simulador **Wokwi**.
+
+> **Nome do Projeto:** `esp32-wokwi-rust`
+> **Foco:** Desenvolvimento e simulação de firmware ESP32 em Rust no Wokwi
 
 ### Funcionalidades
 
