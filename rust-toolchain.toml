@@ -1,0 +1,4 @@
+[toolchain]
+channel = "esp"
+components = ["rust-src", "llvm"]
+targets = ["xtensa-esp32-espidf"]
